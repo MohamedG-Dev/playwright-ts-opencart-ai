@@ -36,7 +36,7 @@ for (const key of requiredDbConfig) {
 const adminUrl = new URL('admin/index.php', webAppUrl).toString();
 
 test.describe('OpenCart customer UI, admin, and database validation', () => {
-    test('Register customer and verify in admin and MySQL @master @db @end-to-end', async ({
+    test('Register customer and verify in admin and MySQL @master @db', async ({
         adminPage,
         homePage,
         registerPage
