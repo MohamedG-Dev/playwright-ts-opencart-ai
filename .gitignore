@@ -1,0 +1,28 @@
+
+# Local environment and secrets
+/.env
+/.env.*
+!/.env.example
+
+# Install dependencies from package.json and package-lock.json
+/node_modules/
+
+# Generated Playwright and test reports; keep only directory placeholders
+/test-results/*
+!/test-results/.gitkeep
+/playwright-report/*
+!/playwright-report/.gitkeep
+/blob-report/*
+!/blob-report/.gitkeep
+/reports/*
+!/reports/.gitkeep
+/custom-report/*
+!/custom-report/.gitkeep
+/allure-results/*
+!/allure-results/.gitkeep
+/allure-report/*
+!/allure-report/.gitkeep
+
+# Local Playwright cache and authentication state
+/playwright/.cache/
+/playwright/.auth/
