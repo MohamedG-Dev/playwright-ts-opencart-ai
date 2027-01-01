@@ -1,0 +1,6 @@
+before executing make sure the docker desktop is up and running
+run the below commands in order
+=>docker compose build
+=>docker images playwright-opencart
+=>docker compose run --rm playwright-tests web
+    Note: web can be changed any tag name such as e2e,api,db
