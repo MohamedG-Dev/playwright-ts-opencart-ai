@@ -11,6 +11,7 @@
 #   docker compose run --rm playwright-tests master
 #   docker compose run --rm playwright-tests e2e
 #   docker compose run --rm playwright-tests datadriven
+#   docker compose run --rm playwright-tests db
 #
 # Pass extra Playwright args:
 #   docker compose run --rm playwright-tests web --headed --workers 2

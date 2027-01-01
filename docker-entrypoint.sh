@@ -25,7 +25,7 @@ case "$SUITE" in
     echo "==> Running ALL tests (args: $@)"
     exec npx playwright test "$@"
     ;;
-  sanity|regression|web|api|master|e2e|datadriven)
+  sanity|regression|web|api|master|e2e|datadriven|db)
     shift
     echo "==> Running '$SUITE' tests (args: $@)"
     exec npm run "test:${SUITE}" -- "$@"
@@ -33,7 +33,7 @@ case "$SUITE" in
   *)
     echo "Error: Unknown test suite '$SUITE'"
     echo ""
-    echo "Usage: $0 {all|sanity|regression|web|api|master|e2e|datadriven} [playwright-args...]"
+    echo "Usage: $0 {all|sanity|regression|web|api|master|e2e|datadriven|db} [playwright-args...]"
     echo ""
     echo "Available test suites:"
     echo "  all         Run all tests (default)"
@@ -42,8 +42,9 @@ case "$SUITE" in
     echo "  web         Run web tests     (@web)"
     echo "  api         Run API tests     (@api)"
     echo "  master      Run master tests  (@master)"
-    echo "  e2e         Run e2e tests     (@e2e)"
+    echo "  e2e         Run e2e tests     (@end-to-end)"
     echo "  datadriven  Run data-driven tests (@datadriven)"
+    echo "  db          Run database tests (@db)"
     exit 1
     ;;
 esac

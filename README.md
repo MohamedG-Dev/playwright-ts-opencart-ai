@@ -22,6 +22,7 @@ Firefox and WebKit (Playwright's Safari engine) are commented out in the config 
 .
 ├── .claude/skills/playwright-cli/       # CLI usage instructions and references
 ├── .playwright-cli/                     # Local CLI snapshots and console logs
+├── .dockerignore                        # Files excluded from the Docker build context
 ├── api/
 │   ├── endpoints/routes.ts            # FakeStore endpoint paths
 │   └── schemas/                        # Product, user, and cart JSON schemas
@@ -31,6 +32,10 @@ Firefox and WebKit (Playwright's Safari engine) are commented out in the config 
 ├── custom-report/                      # Custom HTML report and attachments
 ├── docs/
 │   └── Framework-Step-By-Step.pdf      # Framework reference document
+├── Dockerfile                           # Playwright test-runner image definition
+├── docker-compose.yml                   # Container config, env file, and output mounts
+├── docker-entrypoint.sh                 # Maps suite names to npm test selectors
+├── docker-execution-steps.txt            # Quick Docker Desktop execution checklist
 ├── fixtures/
 │   └── pageFixtures.ts                 # Shared Playwright fixtures and page objects
 ├── pages/                              # OpenCart Page Object classes
@@ -59,6 +64,10 @@ Firefox and WebKit (Playwright's Safari engine) are commented out in the config 
 | Path | Purpose |
 | --- | --- |
 | `playwright.config.ts` | Configures test discovery, the Chromium project, headless mode, timeout, parallelism, retries, reporters, and global result cleanup. It selects tests with the `@master` tag. |
+| `Dockerfile` | Builds a Node image from Microsoft's Playwright 1.66.1 Noble image, installs locked npm dependencies, and sets the test entrypoint. |
+| `docker-compose.yml` | Defines the `playwright-tests` service, loads `.env`, mounts the project and report folders, and keeps container dependencies available. |
+| `docker-entrypoint.sh` | Selects all or a tagged suite (`web`, `api`, `db`, etc.) and forwards additional Playwright CLI arguments. |
+| `.dockerignore` | Keeps local dependencies, secrets, generated output, docs, and development-only files out of the image build context. |
 | `fixtures/pageFixtures.ts` | Extends Playwright's `test` fixture with the OpenCart page objects. The home-page fixture opens `WEB_APP_URL`; teardown closes the page and context. |
 | `pages/HomePage.ts` | Account navigation, product search, and cart navigation. |
 | `pages/RegisterPage.ts` | Customer registration form and registration confirmation. |
@@ -83,7 +92,7 @@ Firefox and WebKit (Playwright's Safari engine) are commented out in the config 
 | `prompts/` | OpenCart web, FakeStore API, DB, and utility prompt documents. |
 | `playwright-mcp-context.md` | Project-wide architecture, naming, and test-generation conventions. |
 | `.env.example` | Blank template of environment keys; copy it to `.env` and supply local/CI values. |
-| `package.json` / `package-lock.json` | Project dependencies and locked versions. There are currently no npm test scripts, so use `npx playwright test`. |
+| `package.json` / `package-lock.json` | Project dependencies, tagged test scripts, and locked versions. |
 
 ## Setup on a new machine
 
@@ -98,6 +107,31 @@ Copy-Item .env.example .env
 Then fill in `.env` with environment-specific values. Keep `.env` private; it is ignored by Git. In CI, provide the same values through the CI secret/environment-variable store rather than committing `.env`.
 
 `env_setup.bat` is a legacy Windows helper that installs dependencies individually and invokes a general Playwright browser install. For this Chromium-only configuration, `npm ci` followed by `npx playwright install chromium` is the recommended setup.
+
+## Run tests with Docker
+
+Docker is an alternative to installing Node.js dependencies and Playwright browsers directly on the host. Start Docker Desktop and wait until its engine is running before executing these commands. From the project root, create `.env` from `.env.example` and configure the values the selected tests need; Compose requires `.env` because it is listed as the service's `env_file`.
+
+```powershell
+# Build the Playwright test-runner image
+docker compose build
+
+# Confirm the image was created
+docker images playwright-opencart
+
+# Run a selected test group
+docker compose run --rm playwright-tests web
+```
+
+Replace `web` with `api`, `db`, `e2e`, `datadriven`, `sanity`, `regression`, or `master` to run that tagged group. Omit the suite argument (or use `all`) to run the default configured suite. Extra Playwright arguments are forwarded, for example:
+
+```powershell
+docker compose run --rm playwright-tests web --workers 2
+```
+
+The `db` selector runs the UI/Admin/MySQL scenario and requires valid OpenCart Admin and MySQL settings in `.env`. The API group needs FakeStore network access; web and E2E groups need an accessible OpenCart instance. This Compose setup runs the test runner only—it does not start OpenCart or MySQL. From inside the container, `localhost` refers to the container; when the application or database runs on the Windows host, configure its address using `host.docker.internal` rather than `localhost`. Services running in another Compose project need a network/address reachable from this container.
+
+The image uses Microsoft's `mcr.microsoft.com/playwright:v1.66.1-noble` base, installs dependencies via `npm ci`, and runs headless with `CI=true`. Compose binds the project and report/result directories so generated reports and artifacts remain on the host; an anonymous `/app/node_modules` volume preserves the container's installed dependencies. `.env` is excluded from the image build context and supplied to the container at runtime.
 
 ### Environment configuration
 
